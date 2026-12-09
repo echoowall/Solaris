@@ -183,12 +183,12 @@ uv run python scripts/gen_screenshots.py
 
 维护配置示例时，按 `src/core/go.mod` 锁定的版本核对参数、互斥条件和服务端要求：
 
-- [mihomo 增强版 Naive 说明](https://github.com/openweir/mihomo/blob/04e8cc02b0d9bedb161d5a32f54f24284d70a043/docs/naive.md)
-- [Naive 参数与校验](https://github.com/openweir/mihomo/blob/04e8cc02b0d9bedb161d5a32f54f24284d70a043/adapter/outbound/naive_options.go)
-- [AnyTLS 参数与模式互斥](https://github.com/openweir/mihomo/blob/04e8cc02b0d9bedb161d5a32f54f24284d70a043/adapter/outbound/anytls.go)
-- [REALITY 参数](https://github.com/openweir/mihomo/blob/04e8cc02b0d9bedb161d5a32f54f24284d70a043/adapter/outbound/reality.go)与[握手实现](https://github.com/openweir/mihomo/blob/04e8cc02b0d9bedb161d5a32f54f24284d70a043/component/tls/reality.go)
-- [Snell 参数](https://github.com/openweir/mihomo/blob/04e8cc02b0d9bedb161d5a32f54f24284d70a043/adapter/outbound/snell.go)与[v6 传输](https://github.com/openweir/mihomo/blob/04e8cc02b0d9bedb161d5a32f54f24284d70a043/transport/snell/v6.go)
-- [Nowhere NW3 说明](https://github.com/openweir/mihomo/blob/04e8cc02b0d9bedb161d5a32f54f24284d70a043/docs/nowhere.md)
+- [mihomo 增强版 Naive 说明](https://github.com/openweir/mihomo/blob/ee2d9338aaf778e637998b8afc0a32f47bfdbfdd/docs/naive.md)
+- [Naive 参数与校验](https://github.com/openweir/mihomo/blob/ee2d9338aaf778e637998b8afc0a32f47bfdbfdd/adapter/outbound/naive_options.go)
+- [AnyTLS 参数与模式互斥](https://github.com/openweir/mihomo/blob/ee2d9338aaf778e637998b8afc0a32f47bfdbfdd/adapter/outbound/anytls.go)
+- [REALITY 参数](https://github.com/openweir/mihomo/blob/ee2d9338aaf778e637998b8afc0a32f47bfdbfdd/adapter/outbound/reality.go)与[握手实现](https://github.com/openweir/mihomo/blob/ee2d9338aaf778e637998b8afc0a32f47bfdbfdd/component/tls/reality.go)
+- [Snell 参数](https://github.com/openweir/mihomo/blob/ee2d9338aaf778e637998b8afc0a32f47bfdbfdd/adapter/outbound/snell.go)与[v6 传输](https://github.com/openweir/mihomo/blob/ee2d9338aaf778e637998b8afc0a32f47bfdbfdd/transport/snell/v6.go)
+- [Nowhere NW3 说明](https://github.com/openweir/mihomo/blob/ee2d9338aaf778e637998b8afc0a32f47bfdbfdd/docs/nowhere.md)
 - [Solaris 的内核集成与约束](architecture.md)
 
 ## 目录

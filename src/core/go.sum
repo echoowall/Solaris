@@ -35,8 +35,8 @@ github.com/easytier/easytier/easytier-go v0.0.0-20261111015056-2abb1676b475 h1:L
 github.com/easytier/easytier/easytier-go v0.0.0-20261111015056-2abb1676b475/go.mod h1:fCEi5+K2yt+sPDONSWO1uNpOifrwPgFGvm3J0YrFRvk=
 github.com/ebitengine/purego v0.10.0 h1:QIw4xfpWT6GWTzaW5XEKy3HXoqrJGx1ijYHzTF0/ISU=
 github.com/ebitengine/purego v0.10.0/go.mod h1:iIjxzd6CiRiOG0UyXP+V1+jWqUXVjPKLAI0mRfJZTmQ=
-github.com/enfein/mieru/v3 v3.39.0 h1:22WJN9i7I4FrY1cTAVp5KfKOFm4sWrXVOXhqf5fkdr8=
-github.com/enfein/mieru/v3 v3.39.0/go.mod h1:zJBUCsi5rxyvHM8fjFf+GLaEl4OEjjBXr1s5F6Qd3hM=
+github.com/enfein/mieru/v3 v3.40.0 h1:J4M+g7YWi4eU2rYKPvEE3IdY8VB8Kw4xuybLCf+h6PU=
+github.com/enfein/mieru/v3 v3.40.0/go.mod h1:zJBUCsi5rxyvHM8fjFf+GLaEl4OEjjBXr1s5F6Qd3hM=
 github.com/ericlagergren/aegis v0.0.0-20250325060835-cd0defd64358 h1:kXYqH/sL8dS/FdoFjr12ePjnLPorPo2FsnrHNuXSDyo=
 github.com/ericlagergren/aegis v0.0.0-20250325060835-cd0defd64358/go.mod h1:hkIFzoiIPZYxdFOOLyDho59b7SrDfo+w3h+yWdlg45I=
 github.com/ericlagergren/polyval v0.0.0-20220411101811-e25bc10ba391 h1:8j2RH289RJplhA6WfdaPqzg1MjH2K8wX5e0uhAxrw2g=
@@ -218,8 +218,8 @@ github.com/openweir/cronet-go v0.0.0-20261120115440-78366bd1e919 h1:PwSDVmJVhlk3
 github.com/openweir/cronet-go v0.0.0-20261120115440-78366bd1e919/go.mod h1:YXrL2qNQ+z0HdhVgNhvkwSGXDX2W+Etv+V2OlIRWApg=
 github.com/openweir/cronet-go/all v0.0.0-20261120115440-78366bd1e919 h1:WJDQqStuOMQ5ZGXpqE55YdmQBqpiZoDDzrmek1kIK/o=
 github.com/openweir/cronet-go/all v0.0.0-20261120115440-78366bd1e919/go.mod h1:4BrLeQjQbVfkwfjNJwZWJsciTS0ao1e0hujf9N/UFSE=
-github.com/openweir/mihomo v1.19.34-0.20261120115516-04e8cc02b0d9 h1:dXBJUrp0dlGiczJbqPPlarX1WCFidAfuwdgwuxhcSJo=
-github.com/openweir/mihomo v1.19.34-0.20261120115516-04e8cc02b0d9/go.mod h1:PFXs+/LLigdiQDSCICCZcCIm8MknY1ckQXxbtz6Jq7E=
+github.com/openweir/mihomo v1.19.34-0.20261209112057-ee2d9338aaf7 h1:XhV2KHoPieqCuiTngSEryGoj8E+xcUsEpzlIqt3KIlw=
+github.com/openweir/mihomo v1.19.34-0.20261209112057-ee2d9338aaf7/go.mod h1:f7xlYa2AaganS6NPQa6AZRZhuwpm7XZvSsokpUXFPOg=
 github.com/oschwald/maxminddb-golang v1.12.0 h1:9FnTOD0YOhP7DGxGsq4glzpGy5+w7pq50AS6wALUMYs=
 github.com/oschwald/maxminddb-golang v1.12.0/go.mod h1:q0Nob5lTCqyQ8WT6FYgS1L7PXKVVbgiymefNwIjPzgY=
 github.com/pierrec/lz4/v4 v4.1.14/go.mod h1:gZWDp/Ze/IJXGXf23ltt2EXimqmTUXEy0GFuRQyBid4=
