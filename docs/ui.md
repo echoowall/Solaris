@@ -155,6 +155,11 @@
 - **下载**在用户上下文中进行（urllib，在工作线程里执行），跟随系统代理设置。User-Agent 为
   `solaris/<版本> clash.meta`，让订阅服务返回 Clash YAML。只接受 http 和 https；超过一个请求帧能装下的
   大小（16 MiB 减 1 MiB）即拒绝。`Content-Disposition` 里的文件名作为默认名称。
+- 首次导入、手动更新和定时更新共用一次直连重试。先遵循系统或环境代理（含绕过列表）与当前路由。
+  连接失败、超时、响应中断或网关返回 502 / 504 时，若请求经过代理或启用了 Solaris TUN，就从原始地址重试一次。
+  没有代理且没有 Solaris TUN 时只请求一次。证书校验失败、鉴权失败、限流和配置校验失败不触发重试。
+  重试不带代理凭据，每次重定向都重新判断 ETag。两次都失败时沿用原有错误处理，保留缓存。
+  普通直连禁用 urllib 代理，Solaris TUN 开启时由内核建立直连套接字。其他 VPN 或全局路由仍可能影响出口。
 - 首次导入时，手填名称优先于 `Profile-Title`（文本或 `base64:` UTF-8）、文件名和主机名。勾选自动更新并留空间隔时采用 `Profile-Update-Interval` 建议的正整数小时，无有效建议用 12 小时。以后刷新保留已保存的名称和间隔。
 - 「编辑信息…」按需显示服务端的 `Profile-Web-Page-Url` 和 `Support-Url`，仅在用户点击时打开 HTTP(S) 页面。
 - **订阅用量**从 `Subscription-Userinfo` 读取；该头不存在时，依次查找带 `X-Amz-Meta-`、`X-Obs-Meta-`、
