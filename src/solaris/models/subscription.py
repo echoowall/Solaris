@@ -1,7 +1,7 @@
 """Download a subscription and read a local config into the text the service validates.
 
 Downloads use urllib on a worker thread so the asyncio loop stays responsive; urllib
-tries the system route first, then retries transport failures directly once.
+tries the system route first. A direct fallback counts against the same retry limit.
 """
 
 from __future__ import annotations
@@ -33,6 +33,7 @@ from solaris.protocol.frame import MAX_REQUEST_BYTES
 # Providers serve Clash YAML to user agents that name a Clash core.
 USER_AGENT = f"{PRODUCT_ID}/{__version__} clash.meta"
 TIMEOUT_S = 30.0
+_IMPORT_DELAYS = (0.5, 1.0, 2.0)
 # Start and Reload carry the whole config in one request frame.
 MAX_CONFIG_BYTES = MAX_REQUEST_BYTES - 1024 * 1024
 _USAGE_KEYS = ("upload", "download", "total", "expire")
@@ -91,6 +92,8 @@ class NotModified:
 
 
 class Fetcher(Protocol):
+    async def fetch_for_import(self, url: str) -> Download: ...
+
     async def fetch(self, url: str) -> Download: ...
 
     async def fetch_if_changed(self, url: str, etag: EntityTag) -> Download | NotModified: ...
@@ -338,6 +341,11 @@ class UrlFetcher:
         self._max_bytes = max_bytes
         self._host = host
 
+    async def fetch_for_import(self, url: str) -> Download:
+        response = await self._download(check_url(url), None, importing=True)
+        assert isinstance(response, Download)
+        return response
+
     async def fetch(self, url: str) -> Download:
         response = await self._download(check_url(url), None)
         assert isinstance(response, Download)
@@ -346,27 +354,45 @@ class UrlFetcher:
     async def fetch_if_changed(self, url: str, etag: EntityTag) -> Download | NotModified:
         return await self._download(check_url(url), etag)
 
-    async def _download(self, url: str, etag: EntityTag | None) -> Download | NotModified:
-        route = await asyncio.to_thread(_SystemRoute)
-        try:
-            return await asyncio.to_thread(self._fetch, url, etag, [route])
-        except ProfileError as error:
-            if not _retryable(error):
-                raise
-            handlers: list[urllib.request.BaseHandler] = [urllib.request.ProxyHandler({})]
-            host = self._host
-            tun = False
-            if host is not None:
-                with contextlib.suppress(HostError):
-                    status = await host.get_status()
-                    tun = status.state == "running" and status.tun_enabled
-            if tun and host is not None:
-                handlers.append(_CoreRoute(host, asyncio.get_running_loop(), self._timeout_s))
-            elif not route.proxied:
-                raise
-        # A fresh Request drops proxy credentials and all redirect state. The
-        # conditional header is recomputed for the matching resource only.
-        return await asyncio.to_thread(self._fetch, url, etag, handlers)
+    async def _download(
+        self, url: str, etag: EntityTag | None, *, importing: bool = False
+    ) -> Download | NotModified:
+        # Count individual attempts, not pairs of system and direct requests.
+        direct: list[urllib.request.BaseHandler] | None = None
+        limit = len(_IMPORT_DELAYS) if importing else 1
+        attempt = 0
+        while True:
+            route = None
+            if direct is None:
+                route = await asyncio.to_thread(_SystemRoute)
+                handlers: list[urllib.request.BaseHandler] = [route]
+            else:
+                handlers = direct
+            try:
+                # Each attempt starts at the original URL with fresh redirect and auth state.
+                return await asyncio.to_thread(self._fetch, url, etag, handlers)
+            except ProfileError as error:
+                if attempt >= limit or not _retryable(error):
+                    raise
+                direct = await self._direct_route(route.proxied) if route else None
+                if not importing and not direct:
+                    raise
+            # Switch routes immediately on the first failure. Back off on an
+            # unstable plain connection and before further attempts on either route.
+            if importing and (attempt or direct is None):
+                await asyncio.sleep(_IMPORT_DELAYS[attempt])
+            attempt += 1
+
+    async def _direct_route(self, proxied: bool) -> list[urllib.request.BaseHandler] | None:
+        handlers: list[urllib.request.BaseHandler] = [urllib.request.ProxyHandler({})]
+        host = self._host
+        if host is not None:
+            with contextlib.suppress(HostError):
+                status = await host.get_status()
+                if status.state == "running" and status.tun_enabled:
+                    handlers.append(_CoreRoute(host, asyncio.get_running_loop(), self._timeout_s))
+                    return handlers
+        return handlers if proxied else None
 
     def _fetch(
         self, url: str, etag: EntityTag | None, handlers: list[urllib.request.BaseHandler]

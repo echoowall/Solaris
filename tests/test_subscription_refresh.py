@@ -40,6 +40,7 @@ class Provider:
         self.release.set()
         self.force_304 = False
         self.status = 200
+        self.failures_left = 0
         self.proxy_status = 0
         self.routes: list[tuple[str | None, bool, bool]] = []
         self.url = ""
@@ -60,6 +61,11 @@ def provider(monkeypatch: pytest.MonkeyPatch) -> Iterator[Provider]:
             )
             if proxied and state.proxy_status and state.proxy_status != 200:
                 self.send_response(state.proxy_status)
+                self.end_headers()
+                return
+            if state.failures_left > 0:
+                state.failures_left -= 1
+                self.send_response(504)
                 self.end_headers()
                 return
             if self.path == "/redirect":
@@ -463,3 +469,62 @@ def test_tun_only_failure_asks_core_once(provider: Provider) -> None:
         asyncio.run(UrlFetcher(host=host).fetch(provider.url + "/sub?key=sample"))
     assert host.targets == [("127.0.0.1", int(provider.url.rsplit(":", 1)[1]))]
     assert provider.requests == [("/sub?key=sample", None)]
+
+
+@pytest.mark.parametrize("failures", [3, 4])
+def test_new_import_counts_switches_in_retry_limit(
+    proxy: Provider, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failures: int
+) -> None:
+    monkeypatch.setattr("solaris.models.subscription._IMPORT_DELAYS", (0, 0, 0))
+    proxy.failures_left = failures - 2  # both proxy attempts already return 502
+    url = proxy.url + "/sub"
+    store = ProfileStore(tmp_path)
+    library = ProfileLibrary(store, SimulatedHost(), UrlFetcher())
+    try:
+        if failures == 3:
+            (profile,) = asyncio.run(library.profiles.import_url(url)).profiles
+            assert store.read_config(profile.id) == SAMPLE_CONFIG
+        else:
+            with pytest.raises(ProfileError, match="HTTP 504"):
+                asyncio.run(library.profiles.import_url(url))
+            assert not library.snapshot().profiles
+        assert proxy.requests == [(url, None), ("/sub", None)] * 2
+        assert all(ua == USER_AGENT and proxied == auth for ua, proxied, auth in proxy.routes)
+    finally:
+        store.close()
+
+
+def test_import_form_recovers_without_proxy(
+    provider: Provider, qtbot: QtBot, loaded: Loaded, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("solaris.models.subscription._IMPORT_DELAYS", (0, 0, 0))
+    provider.failures_left = 3
+    models = loaded.view_models
+    monkeypatch.setattr(models.library.profiles, "_fetcher", UrlFetcher())
+    url = provider.url + "/sub"
+    models.shell.setPage("profiles")
+    models.profiles.prefillImport(url, "")
+    qtbot.waitUntil(lambda: loaded.focused_text() == url)
+    submit = loaded.item(lambda i: kind(i) == "AppButton" and i.property("text") == "导入")
+    with qtbot.waitSignal(models.profiles.imported):
+        loaded.click(qtbot, submit)
+    assert provider.requests == [("/sub", None)] * 4
+    assert [p.url for p in models.library.snapshot().profiles].count(url) == 1
+    assert not loaded.warnings
+
+
+@pytest.mark.parametrize("status", [401, 403, 404, 407, 429])
+def test_new_import_stops_on_permanent_errors(proxy: Provider, status: int) -> None:
+    proxy.proxy_status = status
+    url = proxy.url + "/sub"
+    with pytest.raises(ProfileError, match=f"HTTP {status}"):
+        asyncio.run(UrlFetcher().fetch_for_import(url))
+    assert proxy.requests == [(url, None)]
+
+
+def test_import_stops_on_direct_auth_failure(proxy: Provider) -> None:
+    proxy.status = 403
+    url = proxy.url + "/sub"
+    with pytest.raises(ProfileError, match="HTTP 403"):
+        asyncio.run(UrlFetcher().fetch_for_import(url))
+    assert proxy.requests == [(url, None), ("/sub", None)]

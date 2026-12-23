@@ -1141,6 +1141,9 @@ class SimulatedFetcher:
     async def fetch_if_changed(self, url: str, etag: EntityTag) -> Download:
         return await self.fetch(url)
 
+    async def fetch_for_import(self, url: str) -> Download:
+        return await self.fetch(url)
+
     async def fetch(self, url: str) -> Download:
         self.requests.append(url)
         await asyncio.sleep(self._delay_s)
